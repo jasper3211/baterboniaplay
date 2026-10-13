@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0908">
+  <meta name="description" content="A private music library that lives entirely in your browser.">
+  <title>Noctune</title>
+  <!-- Google Drive sync: paste your OAuth 2.0 Web Client ID below (e.g. 1234-abc.apps.googleusercontent.com). Empty = sync off. -->
+  <meta name="google-client-id" content="18207376950-tsek9fcuit1oj09a0bi6jens5dm0q3kc.apps.googleusercontent.com">
+  <!-- Shared library (listeners need no sign-in): the BaterboniaPlay Drive folder ID (folder keeps its original name) (shared as "Anyone with the link → Viewer")
+       and a Google API key restricted to this website + the Google Drive API. Leave empty to keep the library private. -->
+  <meta name="drive-public-folder" content="1KJsdwILBNR_f06GryTo8zayYJGuXDDH4">
+  <!-- Friends' playlist edits: URL of your Noctune Playlist Server (Cloudflare Worker). Empty = only you can edit playlists. -->
+  <meta name="playlist-edit-server" content="https://noctune-playlists.ryanjaspermacapobre29.workers.dev">
+  <meta name="google-api-key" content="AIzaSyAJsqURAolOqxyGg38B5DNYmVAP7PJ_KJA">
+  <link rel="icon" type="image/png" href="logo-mark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=DM+Serif+Display&family=Instrument+Serif:ital@0;1&display=swap" crossorigin="anonymous">
+  <link rel="stylesheet" href="style.css">
+  <!-- Installable app (Add to Home Screen) -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Noctune">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+</head>
+<body>
+  <!-- Icon sprite -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M7.5 4.9c0-.8.9-1.3 1.6-.9l10.6 6.6c.6.4.6 1.4 0 1.8L9.1 19c-.7.4-1.6-.1-1.6-.9z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect fill="currentColor" x="6" y="4.5" width="4.2" height="15" rx="1.2"/><rect fill="currentColor" x="13.8" y="4.5" width="4.2" height="15" rx="1.2"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><rect fill="currentColor" x="5" y="5" width="2.4" height="14" rx="1"/><path fill="currentColor" d="M19 6.1v11.8c0 .8-.9 1.3-1.6.8L9.3 13c-.6-.5-.6-1.4 0-1.9l8.1-5.8c.7-.5 1.6 0 1.6.8z"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><rect fill="currentColor" x="16.6" y="5" width="2.4" height="14" rx="1"/><path fill="currentColor" d="M5 6.1v11.8c0 .8.9 1.3 1.6.8l8.1-5.7c.6-.5.6-1.4 0-1.9L6.6 5.3C5.9 4.8 5 5.3 5 6.1z"/></symbol>
+    <symbol id="i-shuffle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="m4 4 5 5"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+    <symbol id="i-repeat-one" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/><path d="M11 10h1v4" stroke-width="1.8"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="i-volume-low" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle fill="currentColor" cx="12" cy="5" r="1.9"/><circle fill="currentColor" cx="12" cy="12" r="1.9"/><circle fill="currentColor" cx="12" cy="19" r="1.9"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4.5M12 8h.01"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 12h10"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/></symbol>
+    <symbol id="i-queue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h14M3 12h10M3 18h8"/><path d="M18 13v8M14 17h8"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 0 0 .4-8.98A6 6 0 0 0 6.3 8.6 5.2 5.2 0 0 0 7 19z"/></symbol>
+    <symbol id="i-cloud-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 0 0 .4-8.98A6 6 0 0 0 6.3 8.6 5.2 5.2 0 0 0 7 19z"/><path d="m9.5 13.8 2 2 3.8-3.8"/></symbol>
+    <symbol id="i-cloud-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 0 0 .4-8.98A6 6 0 0 0 6.3 8.6 5.2 5.2 0 0 0 7 19z"/><path d="M12 16.5v-5"/><path d="m9.7 13.6 2.3-2.3 2.3 2.3"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h11"/><path d="M4 12h11"/><path d="M4 18h7"/><path d="M19 17V6l2.5 1.2"/><circle cx="17" cy="17" r="2"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/></symbol>
+    <symbol id="i-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6"/><path d="M20 10h-6V4"/><path d="m14 10 7-7"/><path d="m3 21 7-7"/></symbol>
+    <symbol id="i-lyrics" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3.5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#library">Skip to library</a>
+
+  <!-- Top navigation -->
+  <header class="topbar" id="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="#/" aria-label="Noctune — go to library">
+        <img class="brand__mark" src="logo-mark.png" alt="" width="28" height="28">
+        <span class="brand__name">Noctune</span>
+      </a>
+
+      <div class="search" role="search">
+        <svg class="icon search__icon" aria-hidden="true"><use href="#i-search"/></svg>
+        <label for="search-input" class="sr-only">Search your library</label>
+        <input id="search-input" class="search__input" type="search" placeholder="Search music…" autocomplete="off" spellcheck="false" enterkeyhint="search">
+        <kbd class="search__kbd" aria-hidden="true">/</kbd>
+        <button class="icon-btn search__clear" id="search-clear" type="button" aria-label="Clear search">
+          <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+
+      <div class="topbar__actions">
+        <button class="icon-btn topbar__search-btn" id="search-open" type="button" aria-label="Search" aria-controls="search-input">
+          <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+        </button>
+        <button class="icon-btn sync-btn" id="sync-btn" type="button" data-state="off" aria-label="Sync with Google Drive" title="Sync with Google Drive">
+          <svg class="icon" aria-hidden="true"><use href="#i-cloud"/></svg>
+        </button>
+        <button class="btn btn--primary" type="button" data-action="open-add">
+          <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
+          <span class="btn__label">Add Music</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="library" class="library" tabindex="-1">
+    <section class="library__head" aria-labelledby="library-title">
+      <nav class="view-tabs" aria-label="Library views">
+        <a class="view-tab" href="#/" data-view-tab="songs" aria-current="page">Songs</a>
+        <a class="view-tab" href="#/playlists" data-view-tab="playlists">Playlists</a>
+      </nav>
+      <a class="back-link" id="back-link" href="#/playlists" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg>
+        <span>Playlists</span>
+      </a>
+      <div class="library__title-row">
+        <h1 class="library__title" id="library-title">Your Library</h1>
+        <p class="library__stats" id="library-stats">&nbsp;</p>
+      </div>
+      <div class="playlist-actions" id="playlist-actions" hidden></div>
+
+      <div class="library__toolbar" id="library-toolbar">
+        <div class="select" id="sort-control">
+          <label for="sort-select" class="sr-only">Sort songs by</label>
+          <select id="sort-select">
+            <option value="recent">Recently Added</option>
+            <option value="title-asc">Title A–Z</option>
+            <option value="title-desc">Title Z–A</option>
+            <option value="artist">Artist A–Z</option>
+            <option value="duration">Duration</option>
+          </select>
+          <svg class="icon select__chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+        </div>
+        <p class="library__results" id="results-count" aria-live="polite"></p>
+        <button class="btn btn--quiet" id="clear-library" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg>
+          <span>Clear Library</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="pl-grid" id="playlist-grid" aria-label="Playlists" hidden></section>
+
+    <section class="tracklist" id="tracklist" aria-label="Songs" hidden>
+      <div class="tracklist__head" aria-hidden="true">
+        <span class="col-index">#</span>
+        <span>Title</span>
+        <span class="col-artist">Artist</span>
+        <span class="col-album">Album</span>
+        <span class="col-duration"><svg class="icon icon--sm"><use href="#i-clock"/></svg></span>
+        <span></span>
+      </div>
+      <ol class="tracklist__rows" id="track-rows"></ol>
+    </section>
+
+    <div class="state state--loading" id="loading-state" role="status">
+      <span class="spinner" aria-hidden="true"></span>
+      <p class="state__text">Loading your library…</p>
+    </div>
+
+    <div class="state" id="empty-state" hidden>
+      <div class="state__art" aria-hidden="true">
+        <span class="state__label"><svg class="icon"><use href="#i-music"/></svg></span>
+      </div>
+      <h2 class="state__title">Your Library is Empty</h2>
+      <p class="state__text">Add your first song to start building<br>your personal music library.</p>
+      <button class="btn btn--primary btn--lg" type="button" data-action="open-add">
+        <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
+        <span>Add Music</span>
+      </button>
+      <p class="state__note">Songs stay on this device — no account needed.</p>
+    </div>
+
+    <div class="state" id="playlist-empty" hidden></div>
+
+    <div class="state" id="no-results" hidden>
+      <div class="state__icon" aria-hidden="true"><svg class="icon"><use href="#i-search"/></svg></div>
+      <h2 class="state__title">No music found</h2>
+      <p class="state__text">Try another search or add some music.</p>
+    </div>
+  </main>
+
+  <!-- Persistent player -->
+  <footer class="player is-idle" id="player" aria-label="Music player">
+    <div class="player__mini-progress" aria-hidden="true"><span data-bind="mini-fill"></span></div>
+
+    <div class="player__track">
+      <button class="player__cover-btn" type="button" data-action="expand" aria-label="Open full-screen player">
+        <span class="cover cover--md" data-bind="cover"></span>
+      </button>
+      <div class="player__meta">
+        <p class="player__title" data-bind="title">Nothing playing</p>
+        <p class="player__artist" data-bind="artist">Pick a song to start listening</p>
+      </div>
+    </div>
+
+    <div class="player__center">
+      <div class="controls">
+        <button class="ctrl" type="button" data-action="shuffle" aria-label="Shuffle" aria-pressed="false"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-shuffle"/></svg></button>
+        <button class="ctrl" type="button" data-action="prev" aria-label="Previous track" data-needs-track><svg class="icon" aria-hidden="true"><use href="#i-prev"/></svg></button>
+        <button class="ctrl ctrl--play" type="button" data-action="toggle" aria-label="Play" data-needs-track><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></button>
+        <button class="ctrl" type="button" data-action="next" aria-label="Next track" data-needs-track><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button>
+        <button class="ctrl" type="button" data-action="repeat" aria-label="Repeat: off" aria-pressed="false"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-repeat"/></svg></button>
+      </div>
+      <div class="seek">
+        <span class="time time--current" data-bind="current">0:00</span>
+        <input class="range" type="range" data-role="seek" min="0" max="1000" step="1" value="0" aria-label="Seek" data-needs-track>
+        <span class="time" data-bind="duration">0:00</span>
+      </div>
+    </div>
+
+    <div class="player__side">
+      <button class="ctrl" type="button" data-action="mute" aria-label="Mute" aria-pressed="false"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-volume"/></svg></button>
+      <input class="range range--volume" type="range" data-role="volume" min="0" max="100" step="1" value="80" aria-label="Volume">
+      <button class="ctrl" type="button" data-action="lyrics" aria-pressed="false" aria-label="Show lyrics" title="Lyrics" data-needs-track><svg class="icon icon--sm" aria-hidden="true"><use href="#i-lyrics"/></svg></button>
+      <button class="ctrl" type="button" data-action="expand" aria-label="Open full-screen player" data-needs-track><svg class="icon icon--sm" aria-hidden="true"><use href="#i-expand"/></svg></button>
+    </div>
+
+    <button class="ctrl ctrl--mini" type="button" data-action="toggle" aria-label="Play" data-needs-track><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></button>
+  </footer>
+
+  <!-- Full-screen player -->
+  <dialog class="np" id="now-playing" aria-labelledby="np-label">
+    <div class="np__backdrop" id="np-backdrop" aria-hidden="true" hidden></div>
+    <div class="np__inner">
+      <header class="np__head">
+        <button class="icon-btn" type="button" data-action="collapse" aria-label="Close full-screen player">
+          <svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+        </button>
+        <p class="np__label" id="np-label">Now Playing</p>
+        <div class="np__head-actions">
+          <button class="icon-btn np__lyrics-btn" type="button" data-action="lyrics" aria-pressed="false" aria-label="Show lyrics" title="Lyrics" data-needs-track>
+            <svg class="icon" aria-hidden="true"><use href="#i-lyrics"/></svg>
+          </button>
+          <button class="icon-btn np__fs" type="button" data-action="fullscreen" aria-label="Enter full screen" title="Enter full screen" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="np__art"><span class="cover cover--xl" data-bind="cover"></span></div>
+
+      <section class="np__lyrics" id="np-lyrics" aria-label="Lyrics">
+        <div class="lyrics__scroll" id="lyrics-scroll" tabindex="0"></div>
+        <div class="lyrics__foot">
+          <span class="lyrics__credit" id="lyrics-credit"></span>
+          <button class="lyrics__fix" type="button" id="lyrics-fix">Wrong lyrics?</button>
+        </div>
+      </section>
+
+      <div class="np__meta">
+        <h2 class="np__title" data-bind="title">Nothing playing</h2>
+        <p class="np__artist" data-bind="artist"></p>
+      </div>
+
+      <div class="seek seek--stacked">
+        <input class="range" type="range" data-role="seek" min="0" max="1000" step="1" value="0" aria-label="Seek" data-needs-track>
+        <div class="seek__times">
+          <span class="time" data-bind="current">0:00</span>
+          <span class="time" data-bind="duration">0:00</span>
+        </div>
+      </div>
+
+      <div class="controls controls--lg">
+        <button class="ctrl" type="button" data-action="shuffle" aria-label="Shuffle" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-shuffle"/></svg></button>
+        <button class="ctrl" type="button" data-action="prev" aria-label="Previous track" data-needs-track><svg class="icon" aria-hidden="true"><use href="#i-prev"/></svg></button>
+        <button class="ctrl ctrl--play" type="button" data-action="toggle" aria-label="Play" data-needs-track><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></button>
+        <button class="ctrl" type="button" data-action="next" aria-label="Next track" data-needs-track><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button>
+        <button class="ctrl" type="button" data-action="repeat" aria-label="Repeat: off" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-repeat"/></svg></button>
+      </div>
+
+      <div class="np__volume">
+        <button class="ctrl" type="button" data-action="mute" aria-label="Mute" aria-pressed="false"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-volume"/></svg></button>
+        <input class="range range--volume" type="range" data-role="volume" min="0" max="100" step="1" value="80" aria-label="Volume">
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Add music -->
+  <dialog class="dialog" id="add-dialog" aria-labelledby="add-title">
+    <div class="dialog__inner">
+      <div class="dialog__head">
+        <h2 class="dialog__title" id="add-title">Add Music</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Close">
+          <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <div class="dialog__body">
+        <div class="dropzone" id="dropzone">
+          <div class="dropzone__icon" aria-hidden="true"><svg class="icon"><use href="#i-music"/></svg></div>
+          <p class="dropzone__title">Drop music files here</p>
+          <p class="dropzone__or">or</p>
+          <button class="btn btn--primary" type="button" id="choose-files">Choose Files</button>
+          <p class="dropzone__hint">MP3, WAV, M4A, OGG and FLAC supported</p>
+          <input id="file-input" type="file" multiple accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.oga,.opus,.flac,.weba" hidden>
+        </div>
+
+        <div class="import" id="import" hidden>
+          <div class="import__head">
+            <p class="import__title" id="import-title" aria-live="polite">Adding music…</p>
+            <p class="import__count" id="import-count"></p>
+          </div>
+          <div class="import__bar" aria-hidden="true"><span id="import-bar"></span></div>
+          <ul class="import__list" id="import-list"></ul>
+        </div>
+      </div>
+      <div class="dialog__foot" id="import-foot" hidden>
+        <button class="btn" type="button" id="import-more">Add more</button>
+        <button class="btn btn--primary" type="button" data-close>Done</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Confirmation -->
+  <dialog class="dialog dialog--sm" id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <form method="dialog" class="dialog__inner">
+      <div class="dialog__body dialog__body--confirm">
+        <h2 class="dialog__title" id="confirm-title">Remove song?</h2>
+        <p class="dialog__text" id="confirm-message"></p>
+      </div>
+      <div class="dialog__foot">
+        <button class="btn" value="cancel" autofocus>Cancel</button>
+        <button class="btn btn--danger" value="confirm" id="confirm-ok">Remove</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Song details -->
+  <dialog class="dialog" id="details-dialog" aria-labelledby="details-title">
+    <div class="dialog__inner">
+      <div class="dialog__head">
+        <h2 class="dialog__title" id="details-title">Song Details</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Close">
+          <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <div class="dialog__body" id="details-body"></div>
+    </div>
+  </dialog>
+
+  <!-- Google Drive sync -->
+  <dialog class="dialog" id="drive-dialog" aria-labelledby="drive-title">
+    <div class="dialog__inner">
+      <div class="dialog__head">
+        <h2 class="dialog__title" id="drive-title">Google Drive Sync</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Close">
+          <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <div class="dialog__body" id="drive-body"></div>
+      <div class="dialog__foot" id="drive-foot"></div>
+    </div>
+  </dialog>
+
+  <!-- Find lyrics -->
+  <dialog class="dialog" id="lyrics-dialog" aria-labelledby="lyrics-dialog-title">
+    <div class="dialog__inner">
+      <div class="dialog__head">
+        <h2 class="dialog__title" id="lyrics-dialog-title">Find Lyrics</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Close">
+          <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <div class="dialog__body">
+        <form class="lyrics-search" id="lyrics-search-form" role="search">
+          <label for="lyrics-query" class="sr-only">Song to search for</label>
+          <input class="field__input" id="lyrics-query" type="search" autocomplete="off" placeholder="Artist and song title">
+          <button class="btn btn--primary" type="submit">Search</button>
+        </form>
+        <p class="lyrics-scope" id="lyrics-scope"></p>
+        <ul class="lyrics-results" id="lyrics-results"></ul>
+        <button class="lyrics-none" type="button" id="lyrics-none">This song has no lyrics</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Friends: one-time playlist edit code -->
+  <dialog class="dialog dialog--sm" id="collab-dialog" aria-labelledby="collab-title">
+    <form method="dialog" class="dialog__inner" id="collab-form">
+      <div class="dialog__head">
+        <h2 class="dialog__title" id="collab-title">Playlist edit code</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Close">
+          <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <div class="dialog__body">
+        <p class="dialog__text">Ask the owner for the code. You only need to enter it once on this device.</p>
+        <label class="field collab-field">
+          <span class="field__label">Edit code</span>
+          <input class="field__input" id="collab-code" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+        </label>
+        <p class="collab-error" id="collab-error" role="alert" hidden></p>
+      </div>
+      <div class="dialog__foot">
+        <button class="btn" type="button" data-close>Cancel</button>
+        <button class="btn btn--primary" type="submit" id="collab-submit">Continue</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Create / edit playlist -->
+  <dialog class="dialog dialog--sm" id="playlist-dialog" aria-labelledby="playlist-dialog-title">
+    <form method="dialog" class="dialog__inner" id="playlist-form">
+      <div class="dialog__head">
+        <h2 class="dialog__title" id="playlist-dialog-title">New Playlist</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Close">
+          <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <div class="dialog__body">
+        <label class="field">
+          <span class="field__label">Name</span>
+          <input class="field__input" id="playlist-name" name="name" maxlength="80" required autocomplete="off" placeholder="e.g. Late Night Drive">
+        </label>
+        <fieldset class="choice">
+          <legend class="field__label">Who can see it</legend>
+          <label class="choice__option">
+            <input type="radio" name="visibility" value="private" checked>
+            <span class="choice__body"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><span><strong>Private</strong><small>Only you</small></span></span>
+          </label>
+          <label class="choice__option">
+            <input type="radio" name="visibility" value="public">
+            <span class="choice__body"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg><span><strong>Public</strong><small>Everyone with the link</small></span></span>
+          </label>
+        </fieldset>
+      </div>
+      <div class="dialog__foot">
+        <button class="btn" type="button" data-close>Cancel</button>
+        <button class="btn btn--primary" type="submit" id="playlist-save">Create</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Add a song to playlists -->
+  <dialog class="dialog dialog--sm" id="add-to-playlist-dialog" aria-labelledby="atp-title">
+    <div class="dialog__inner">
+      <div class="dialog__head">
+        <h2 class="dialog__title" id="atp-title">Add to Playlist</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Close">
+          <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <div class="dialog__body">
+        <p class="atp-song" id="atp-song"></p>
+        <ul class="atp-list" id="atp-list"></ul>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Track context menu -->
+  <div class="menu" id="track-menu" role="menu" aria-label="Song options" hidden>
+    <button class="menu__item" type="button" role="menuitem" data-cmd="play"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-play"/></svg><span>Play</span></button>
+    <button class="menu__item" type="button" role="menuitem" data-cmd="queue"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-queue"/></svg><span>Add to Queue</span></button>
+    <button class="menu__item" type="button" role="menuitem" data-cmd="add-to-playlist" data-collab><svg class="icon icon--sm" aria-hidden="true"><use href="#i-list"/></svg><span>Add to Playlist…</span></button>
+    <button class="menu__item" type="button" role="menuitem" data-cmd="remove-from-playlist" data-collab hidden><svg class="icon icon--sm" aria-hidden="true"><use href="#i-minus"/></svg><span>Remove from This Playlist</span></button>
+    <button class="menu__item" type="button" role="menuitem" data-cmd="details"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-info"/></svg><span>View Details</span></button>
+    <div class="menu__sep" role="separator"></div>
+    <button class="menu__item menu__item--danger" type="button" role="menuitem" data-cmd="remove"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-trash"/></svg><span>Remove from Library</span></button>
+  </div>
+
+  <div class="drop-overlay" aria-hidden="true">
+    <div class="drop-overlay__box">
+      <svg class="icon" aria-hidden="true"><use href="#i-music"/></svg>
+      <p>Drop to add to your library</p>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" popover="manual" aria-live="polite"></div>
+
+  <audio id="audio" preload="metadata"></audio>
+
+  <script src="script.js"></script>
+</body>
+</html>

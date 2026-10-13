@@ -1,0 +1,15 @@
+{
+  "name": "baterboniaplay",
+  "private": true,
+  "description": "Installable music library PWA backed by Google Drive, with synced lyrics and collaborative playlists.",
+  "scripts": {
+    "test": "node tests/lyrics-test.cjs && node tests/expiry-test.cjs && node tests/collab-test.cjs",
+    "test:lyrics": "node tests/lyrics-test.cjs",
+    "test:expiry": "node tests/expiry-test.cjs",
+    "test:collab": "node tests/collab-test.cjs",
+    "serve": "npx --yes serve app"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.62.1"
+  }
+}

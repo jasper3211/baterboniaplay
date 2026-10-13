@@ -1,0 +1,6 @@
+{
+  "name": "noctune-playlist-server",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare Worker: lets friends add/remove songs in Noctune's public playlists."
+}
